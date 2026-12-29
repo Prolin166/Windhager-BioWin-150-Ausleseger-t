@@ -7,7 +7,7 @@ des Pelletkessels **BioWIN** und der MES-Module über den LON-Bus und meldet sie
 | | |
 |---|---|
 | Version | **1.0.0** vom 30.11.2026 (`include/Version.h`) |
-| Anlage | Windhager BioWIN 150 Exclusiv (15 kW) mit MES BUL C1 / UML C1 |
+| Anlage | Windhager BioWIN Exklusiv BWE 150 (15 kW, Baujahr 2006), Regelung MES mit LON-Bus, Heizkreismodul UML C1, Puffer-/Kesselmodul BUL C1 |
 | Basis | [g3gg0/MESWiFi](https://github.com/g3gg0/MESWiFi), Commit `af7887d` |
 | Änderungen | siehe [CHANGELOG.md](CHANGELOG.md) und Abschnitt „Änderungen gegenüber g3gg0/MESWiFi“ |
 
@@ -33,13 +33,14 @@ wie im Original. Auf den LON-Bus hat das keinen Einfluss.
 
 ### Anlage
 
-> **Hinweis:** Entwickelt und getestet nur an einem **Windhager BioWIN 150 Exclusiv mit 15 kW**.
-> Bei anderen Modellen, Leistungen oder Softwareständen können Adressen und Wertnummern abweichen.
+> **Hinweis:** Entwickelt und getestet nur an einem **Windhager BioWIN Exklusiv BWE 150**
+> (15 kW, Baujahr 2006, Regelung MES mit LON-Bus, Heizkreismodul UML C1).
+> Bei anderen Modellen, Baujahren, Leistungen oder Softwareständen können Adressen und Wertnummern abweichen.
 > Dann zuerst nur mitlesen und die Werte über `/scan` prüfen.
 
 | Komponente | Details |
 |---|---|
-| Kessel | **Windhager BioWIN 150 Exclusiv, 15 kW**, Saugsystem, Bedienteil InfoWIN, Software Feuerungsautomat 3.5 / Anzeigemodul 2.5 |
+| Kessel | **Windhager BioWIN Exklusiv BWE 150**, 15 kW, Baujahr 2006, Saugsystem, Bedienteil InfoWIN, Software Feuerungsautomat 3.5 / Anzeigemodul 2.5 |
 | MES-Module | BUL C1 (Puffer/Kessel), UML C1 (ein Heizkreis mit Mischer, Warmwasser) |
 | Raumgerät | Bedienmodul FB 5210 |
 | LON-Adressen | 10 = UML C1, 45 = BUL C1, 60 = Feuerungsautomat, 90 = vermutlich InfoWIN, 127 = ESP32 |
