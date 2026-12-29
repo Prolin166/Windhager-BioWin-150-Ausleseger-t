@@ -237,9 +237,9 @@ Das Original wurde für eine andere Windhager-Anlage geschrieben. Viele Wertnumm
 ### Wertezuordnung
 - Eigene Tabellen für UML C1 (10), BUL C1 (45) und Feuerungsautomat (60), per Scan ermittelt und am Display bestätigt
 - Broadcasts zusätzlich **nach Absender** unterschieden (`nv_selsrc_items`), z. B. 0x110 vom BUL C1 = Puffer unten
-- Neue Datentypen: `MES_pellet_10kg` (Pelletverbrauch × 10 kg), `MES_counter` (Brennerstarts), `MES_raw100` (Rohwert / 100, als Vorlage für noch unbekannte Werte);
+- Neue Datentypen: `MES_pellet_10kg` (Pelletverbrauch × 10 kg), `MES_raw100` (Rohwert / 100, als Vorlage für noch unbekannte Werte);
   `SNVT_temp` als Kelvin/10 für Abgas und Brennraum
-- Temperaturen mit `state_class: measurement` (Langzeitstatistik in HA), Zähler mit `total_increasing`
+- Temperaturen mit `state_class: measurement` (Langzeitstatistik in HA), Betriebsstunden und Pelletverbrauch mit `total_increasing`; Brennerstarts und Fehlercode ohne `state_class`
 - Entfernt, weil an dieser Anlage falsch oder ohne Funktion: Originalzuordnung des Feuerungsautomaten, Displayanzeige,
   Brenndauer, Fördermenge integriert, letzter Fehlerzeitpunkt, Zeit seit letztem Fehler, Steuereinheit-Temperatur u. a.
 

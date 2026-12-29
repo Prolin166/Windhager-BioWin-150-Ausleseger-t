@@ -46,8 +46,6 @@ typedef enum
     SNVT_lev_percent,
     /* eigener Typ (BioWIN): Pelletverbrauch gesamt in 10-kg-Schritten */
     MES_pellet_10kg,
-    /* eigener Typ: fortlaufender Zaehler ohne Einheit (Brennerstarts) */
-    MES_counter,
     /* eigener Typ: Rohwert/100 ohne Einheit (fuer noch unbekannte Werte) */
     MES_raw100
 } snvt_type_t;

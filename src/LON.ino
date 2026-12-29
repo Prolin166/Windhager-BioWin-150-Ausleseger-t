@@ -66,14 +66,6 @@ static void handle_req_item(const nv_handle_item_t *item, const uint8_t *payload
         result = raw16;
         break;
         
-    case MES_counter:
-        if (raw16 == 0xFFFF)
-        {
-            return;
-        }
-        result = raw16;
-        break;
-
     case SNVT_rpm:
     case SNVT_time_hour:
         result = raw16;
@@ -203,9 +195,6 @@ static void register_req_item(const nv_handle_item_t *item)
         entity.unit_of_meas = "h";
         entity.state_class = "total_increasing";
         break;
-    case MES_counter:
-        entity.state_class = "total_increasing";
-        break;
     case SNVT_count:
         break;
 
@@ -276,7 +265,7 @@ static const nv_req_item_t nv_req_items[] = {
     {60, 0x15, {SNVT_lev_cont, NULL, "leistung", "Kesselleistung"}},
 
     /* Brennerstarts: 0x7F32 = 32562 = InfoWIN Serviceebene "Anzahl der Brennerstarts" (30.11.) */
-    {60, 0x1C, {MES_counter, NULL, "brennerstarts", "Brennerstarts"}},
+    {60, 0x1C, {SNVT_count, NULL, "brennerstarts", "Brennerstarts"}},
 
     /* 0x20/0x22: Thermocontrol-Fuehler (Brennraum)  in Kelvin/10 (Ruhe ~31 C, 37 % ~307 C, 100 % ~537 C,
        steigt in der Zuendphase, faellt nach Brennerende in ~20 min) - am InfoWIN nicht anzeigbar */
