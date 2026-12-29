@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht
+- Brennerstarts mit `state_class: total_increasing`, damit Home Assistant eine Langzeitstatistik führt
+- README: Kesselmodell BioWIN 150 Exclusiv (15 kW), GPIO 13, Relais beim Start, UDP-Broadcast und OTA-Zeit ergänzt
+
 ## 1.0.0 – 2026-11-30
 Erste feste Version für eine Windhager BioWIN mit MES BUL C1/UML C1.
 Basis: g3gg0/MESWiFi, Commit `af7887d`.

@@ -7,7 +7,7 @@ des Pelletkessels **BioWIN** und der MES-Module über den LON-Bus und meldet sie
 | | |
 |---|---|
 | Version | **1.0.0** vom 30.11.2026 (`include/Version.h`) |
-| Anlage | Windhager BioWIN mit MES BUL C1 / UML C1 |
+| Anlage | Windhager BioWIN 150 Exclusiv (15 kW) mit MES BUL C1 / UML C1 |
 | Basis | [g3gg0/MESWiFi](https://github.com/g3gg0/MESWiFi), Commit `af7887d` |
 | Änderungen | siehe [CHANGELOG.md](CHANGELOG.md) und Abschnitt „Änderungen gegenüber g3gg0/MESWiFi“ |
 
@@ -28,11 +28,18 @@ gegen dieses Muster und verwirft alles andere (Zähler `lon_tx_blocked`, Meldung
 Damit sind auch die im Original vorhandene Sollwertvorgabe und der UDP-Eingang wirkungslos.
 Die Firmware verstellt keine Parameter an Kessel oder Regelung.
 
+Zusätzlich schickt der ESP32 die empfangenen Telegramme und eine Statistik als UDP-Broadcast (Port 3333) ins eigene Netzwerk,
+wie im Original. Auf den LON-Bus hat das keinen Einfluss.
+
 ### Anlage
+
+> **Hinweis:** Entwickelt und getestet nur an einem **Windhager BioWIN 150 Exclusiv mit 15 kW**.
+> Bei anderen Modellen, Leistungen oder Softwareständen können Adressen und Wertnummern abweichen.
+> Dann zuerst nur mitlesen und die Werte über `/scan` prüfen.
 
 | Komponente | Details |
 |---|---|
-| Kessel | Windhager BioWIN, Saugsystem, Bedienteil InfoWIN, Software Feuerungsautomat 3.5 / Anzeigemodul 2.5 |
+| Kessel | **Windhager BioWIN 150 Exclusiv, 15 kW**, Saugsystem, Bedienteil InfoWIN, Software Feuerungsautomat 3.5 / Anzeigemodul 2.5 |
 | MES-Module | BUL C1 (Puffer/Kessel), UML C1 (ein Heizkreis mit Mischer, Warmwasser) |
 | Raumgerät | Bedienmodul FB 5210 |
 | LON-Adressen | 10 = UML C1, 45 = BUL C1, 60 = Feuerungsautomat, 90 = vermutlich InfoWIN, 127 = ESP32 |
@@ -73,7 +80,7 @@ Hinweis: Das FB 5210 zeigt den BUL-Speicherfühler unter „Kessel“ an. Die ec
 | FA (60) | 0x12 | `pellets-gesamt` | Pelletverbrauch gesamt | uint16 × 10 | kg |
 | FA (60) | 0x24 | `temp-kessel` | Temperatur Kessel | int16 / 100 | °C |
 | FA (60) | 0x27 | `temp-abgas` | Temperatur Abgas | uint16 / 10 − 273,15 | °C |
-| FA (60) | 0x15 | `leistung` | Kesselleistung (200 = 100 %) | uint8 / 2 | % |
+| FA (60) | 0x15 | `leistung` | Kesselleistung (200 = 100 %, hier 15 kW) | uint8 / 2 | % |
 | FA (60) | 0x1C | `brennerstarts` | Brennerstarts | uint16 | – |
 | FA (60) | 0x20 | `fa-0x20` | Brennraumtemperatur (Thermocontrol) | uint16 / 10 − 273,15 | °C |
 | FA (60) | 0x22 | `fa-0x22` | Brennraumtemperatur gefiltert (Thermocontrol) | uint16 / 10 − 273,15 | °C |
@@ -176,10 +183,11 @@ UML C1 Kl. 11 (GND)  ─┤ GND       RE ├─ GND
 | 25 | LON Senden (DI) | `include/LON.h` (`LON_TX`) |
 | 26 | LON Sendefreigabe (DE) | `include/LON.h` (`LON_TX_EN`) |
 | 27 | Status-LED (WS2812/NeoPixel) | `src/LED.ino` |
-| 14 / 12 | Relais 1 / 2 (Original-Funktion, hier unbenutzt) | `src/Relays.ino` |
-| 33 / 32 | OneWire (Original-Funktion, hier unbenutzt) | `src/OneWire.ino` |
+| 14 / 12 | Relais 1 / 2 (Original-Funktion, hier unbenutzt; schalten beim Start kurz für 2 bzw. 5 s ein) | `src/Relays.ino` |
+| 33 / 32 | OneWire extern (Original-Funktion, hier unbenutzt) | `src/OneWire.ino` |
+| 13 | OneWire intern, Temperaturfühler (Original-Funktion, hier unbenutzt) | `src/OneWire.ino` |
 
-Auf GPIO 12, 14, 27, 32 und 33 nichts anderes anschließen. GPIO35 ist auf dem DevKitC der 6. Pin von oben
+Auf GPIO 12, 13, 14, 27, 32 und 33 nichts anderes anschließen. GPIO35 ist auf dem DevKitC der 6. Pin von oben
 auf der Seite mit EN, GPIO34 ist der 5. Pin.
 
 ### Hinweise
@@ -228,7 +236,7 @@ Das Original wurde für eine andere Windhager-Anlage geschrieben. Viele Wertnumm
 ### Wertezuordnung
 - Eigene Tabellen für UML C1 (10), BUL C1 (45) und Feuerungsautomat (60), per Scan ermittelt und am Display bestätigt
 - Broadcasts zusätzlich **nach Absender** unterschieden (`nv_selsrc_items`), z. B. 0x110 vom BUL C1 = Puffer unten
-- Neue Datentypen: `MES_pellet_10kg` (Pelletverbrauch × 10 kg), `MES_raw100` (Rohwert / 100 für Scans);
+- Neue Datentypen: `MES_pellet_10kg` (Pelletverbrauch × 10 kg), `MES_counter` (Brennerstarts), `MES_raw100` (Rohwert / 100, als Vorlage für noch unbekannte Werte);
   `SNVT_temp` als Kelvin/10 für Abgas und Brennraum
 - Temperaturen mit `state_class: measurement` (Langzeitstatistik in HA), Zähler mit `total_increasing`
 - Entfernt, weil an dieser Anlage falsch oder ohne Funktion: Originalzuordnung des Feuerungsautomaten, Displayanzeige,
@@ -247,7 +255,7 @@ Das Original wurde für eine andere Windhager-Anlage geschrieben. Viele Wertnumm
 
 1. Projekt in VS Code mit PlatformIO öffnen
 2. Umgebung **`MES-WiFi`** (USB) bauen und hochladen. Meldet der Upload „Wrong boot mode“, beim Verbinden die BOOT-Taste gedrückt halten
-3. Alternativ per Netzwerk mit **`MES-WiFi_ota`**: vorher in HA „Enable OTA“ drücken und die IP in `platformio.ini` (`upload_port`) anpassen
+3. Alternativ per Netzwerk mit **`MES-WiFi_ota`**: vorher in HA „Enable OTA“ drücken (gilt 10 Minuten, ebenso direkt nach jedem Start) und die IP in `platformio.ini` (`upload_port`) anpassen
 
 ### Einrichtung
 1. Ohne gespeichertes WLAN öffnet der ESP32 das WLAN **`esp32-config`**. Die Konfigseite liegt unter 192.168.4.1 und ist 10 Minuten erreichbar
